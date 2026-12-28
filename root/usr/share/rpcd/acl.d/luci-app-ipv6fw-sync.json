@@ -1,0 +1,15 @@
+{
+	"luci-app-ipv6fw-sync": {
+		"description": "Grant access to the IPv6 firewall sync backend",
+		"read": {
+			"ubus": {
+				"ipv6fwsync": [ "state" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"ipv6fwsync": [ "save_settings", "bind", "sync", "unbind" ]
+			}
+		}
+	}
+}

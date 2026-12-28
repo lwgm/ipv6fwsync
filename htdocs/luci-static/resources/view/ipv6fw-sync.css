@@ -1,0 +1,255 @@
+/* Scoped styles for the IPv6 firewall sync LuCI view */
+.ipv6fw-app {
+	--fw-bg: #eef1f6;
+	--fw-card: #ffffff;
+	--fw-ink: #1c2532;
+	--fw-muted: #667085;
+	--fw-line: #e3e8ef;
+	--fw-accent: #0e8a72;
+	--fw-accent-ink: #0b6f5c;
+	--fw-accent-soft: #e6f6f1;
+	--fw-warn: #b86a00;
+	--fw-warn-soft: #fff4e0;
+	--fw-danger: #c73a3a;
+	--fw-danger-soft: #fdecec;
+	--fw-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+	--fw-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px -12px rgba(16, 24, 40, .12);
+	color: var(--fw-ink);
+	font: 13.5px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+	padding-bottom: 12px;
+	position: relative;
+}
+@media (prefers-color-scheme: dark) {
+	.ipv6fw-app {
+		--fw-bg: #11161d;
+		--fw-card: #182029;
+		--fw-ink: #e7edf4;
+		--fw-muted: #93a1b3;
+		--fw-line: #293341;
+		--fw-accent: #25b59a;
+		--fw-accent-ink: #7fe3cf;
+		--fw-accent-soft: #143029;
+		--fw-warn: #f2b45c;
+		--fw-warn-soft: #33270f;
+		--fw-danger: #f07a7a;
+		--fw-danger-soft: #3a1c1e;
+		--fw-shadow: none;
+	}
+}
+.ipv6fw-app * { box-sizing: border-box; }
+.ipv6fw-app button, .ipv6fw-app input, .ipv6fw-app select { font: inherit; color: inherit; }
+.ipv6fw-app button { cursor: pointer; }
+.ipv6fw-app .mono { font-family: var(--fw-mono); }
+
+.ipv6fw-app .fw-bar {
+	display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+.ipv6fw-app .fw-brand {
+	width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+	background: var(--fw-accent); color: #fff; flex: none;
+}
+.ipv6fw-app .fw-brand svg { width: 17px; height: 17px; }
+.ipv6fw-app .fw-title { margin: 0; font-size: 15.5px; font-weight: 650; line-height: 1.3; }
+.ipv6fw-app .fw-bar-right { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.ipv6fw-app .fw-btn {
+	border: 1px solid var(--fw-line); background: var(--fw-card); border-radius: 9px;
+	padding: 6px 10px; font-size: 12.5px; font-weight: 600; line-height: 1.4;
+	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+	transition: filter .15s, background .15s, transform .05s; white-space: nowrap;
+}
+.ipv6fw-app .fw-btn:hover { filter: brightness(.97); }
+.ipv6fw-app .fw-btn:active { transform: translateY(1px); }
+.ipv6fw-app .fw-btn.primary { background: var(--fw-accent); border-color: var(--fw-accent); color: #fff; }
+.ipv6fw-app .fw-btn.ghost { border-color: transparent; background: transparent; color: var(--fw-muted); }
+.ipv6fw-app .fw-btn.ghost:hover { color: var(--fw-ink); background: var(--fw-bg); }
+.ipv6fw-app .fw-btn.danger { color: var(--fw-danger); border-color: color-mix(in srgb, var(--fw-danger) 35%, var(--fw-line)); background: var(--fw-card); }
+.ipv6fw-app .fw-btn.danger:hover { background: var(--fw-danger-soft); }
+.ipv6fw-app .fw-btn.danger-solid { background: var(--fw-danger); border-color: var(--fw-danger); color: #fff; }
+.ipv6fw-app .fw-btn[disabled] { opacity: .45; pointer-events: none; }
+.ipv6fw-app .fw-btn svg { width: 14px; height: 14px; }
+.ipv6fw-app .fw-btn.small { padding: 5px 8px; font-size: 12px; }
+.ipv6fw-app .fw-logbtn { padding: 5px 8px; font-size: 12px; }
+.ipv6fw-app .fw-badge {
+	display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+	border-radius: 999px; background: var(--fw-accent-soft); color: var(--fw-accent-ink);
+	font-size: 10.5px; font-weight: 700;
+}
+
+.ipv6fw-app .fw-tabs { display: none; }
+.ipv6fw-app .fw-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(205px, .92fr); gap: 12px; }
+.ipv6fw-app .fw-col { min-width: 0; }
+.ipv6fw-app .fw-card {
+	background: var(--fw-card); border: 1px solid var(--fw-line); border-radius: 14px;
+	box-shadow: var(--fw-shadow);
+}
+.ipv6fw-app .fw-card + .fw-card { margin-top: 12px; }
+.ipv6fw-app .fw-card-h { display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-bottom: 1px solid var(--fw-line); }
+.ipv6fw-app .fw-card-h h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.ipv6fw-app .fw-card-h .sub { font-size: 11.5px; color: var(--fw-muted); margin-left: auto; }
+.ipv6fw-app .fw-card-b { padding: 11px 13px; }
+
+@media (max-width: 620px) {
+	.ipv6fw-app .fw-grid { grid-template-columns: 1fr; }
+	.ipv6fw-app .fw-tabs {
+		display: flex; background: var(--fw-card); border: 1px solid var(--fw-line);
+		border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 10px; box-shadow: var(--fw-shadow);
+	}
+	.ipv6fw-app .fw-tabs button {
+		flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 6px 4px;
+		font-size: 12.5px; font-weight: 650; color: var(--fw-muted); white-space: nowrap;
+	}
+	.ipv6fw-app .fw-tabs button.on { background: var(--fw-accent-soft); color: var(--fw-accent-ink); }
+	.ipv6fw-app[data-tab="sync"] .fw-col-auto { display: none; }
+	.ipv6fw-app[data-tab="auto"] .fw-col-sync { display: none; }
+}
+
+.ipv6fw-app .fw-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 8px; }
+.ipv6fw-app .fw-pill {
+	display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600;
+	border-radius: 999px; padding: 3px 8px; white-space: nowrap; background: var(--fw-bg); color: var(--fw-muted);
+}
+.ipv6fw-app .fw-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ipv6fw-app .fw-pill.ok { color: var(--fw-accent-ink); background: var(--fw-accent-soft); }
+.ipv6fw-app .fw-pill.warn { color: var(--fw-warn); background: var(--fw-warn-soft); }
+.ipv6fw-app .fw-pill.idle { color: var(--fw-muted); background: var(--fw-bg); }
+.ipv6fw-app .fw-host-id { font-size: 12px; color: var(--fw-muted); }
+.ipv6fw-app .fw-host-id b { color: var(--fw-ink); font-weight: 600; }
+
+.ipv6fw-app .fw-addr-box {
+	border: 1px solid var(--fw-line); border-radius: 10px; padding: 6px 9px;
+	background: color-mix(in srgb, var(--fw-card) 60%, var(--fw-bg)); min-width: 0;
+}
+.ipv6fw-app .fw-addr-box + .fw-addr-box { margin-top: 6px; }
+.ipv6fw-app .fw-addr-box .k { font-size: 11px; color: var(--fw-muted); display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.ipv6fw-app .fw-addr-box .v { font-family: var(--fw-mono); font-size: 11.5px; line-height: 1.42; word-break: break-all; }
+.ipv6fw-app .fw-addr-box .pfx { color: var(--fw-muted); }
+.ipv6fw-app .fw-addr-box .iid { font-weight: 700; color: var(--fw-ink); background: var(--fw-accent-soft); border-radius: 4px; padding: 1px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ipv6fw-app .fw-addr-box.stale { border-color: color-mix(in srgb, var(--fw-warn) 45%, var(--fw-line)); background: var(--fw-warn-soft); }
+.ipv6fw-app .fw-addr-box.stale .iid { background: color-mix(in srgb, var(--fw-warn) 22%, transparent); color: var(--fw-warn); }
+.ipv6fw-app .fw-copy { border: 0; background: none; color: var(--fw-accent-ink); padding: 0; font-size: 11.5px; }
+.ipv6fw-app .fw-copy:hover { text-decoration: underline; }
+
+.ipv6fw-app .fw-meta-row { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--fw-muted); }
+.ipv6fw-app .fw-meta-row b { color: var(--fw-ink); font-weight: 600; }
+.ipv6fw-app .fw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.ipv6fw-app .fw-hint { font-size: 11.5px; color: var(--fw-muted); }
+.ipv6fw-app .fw-hint.warn { color: var(--fw-warn); }
+.ipv6fw-app .fw-hint.ok { color: var(--fw-accent-ink); }
+.ipv6fw-app .fw-hint.bad { color: var(--fw-danger); }
+.ipv6fw-app .fw-hint:empty { display: none; }
+.ipv6fw-app #fwStateHint { margin-top: 6px; }
+
+.ipv6fw-app .fw-rule { border: 1px solid var(--fw-line); border-radius: 10px; padding: 9px 10px; display: grid; gap: 6px; }
+.ipv6fw-app .fw-rule + .fw-rule { margin-top: 8px; }
+.ipv6fw-app .fw-rule-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ipv6fw-app .fw-rule-top .name { font-weight: 700; font-size: 13.5px; }
+.ipv6fw-app .fw-wc { font-size: 10.5px; border-radius: 5px; padding: 0 6px; background: var(--fw-accent-soft); color: var(--fw-accent-ink); font-weight: 600; white-space: nowrap; }
+.ipv6fw-app .fw-sec { font-family: var(--fw-mono); font-size: 10.5px; color: var(--fw-muted); margin-left: 2px; }
+.ipv6fw-app .fw-rule-top .fw-pill { margin-left: auto; }
+.ipv6fw-app .fw-rule-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; margin: 0; }
+.ipv6fw-app .fw-rule-facts dt { color: var(--fw-muted); }
+.ipv6fw-app .fw-rule-facts dd { margin: 0; word-break: break-all; }
+.ipv6fw-app .fw-rule-foot { display: flex; flex-wrap: wrap; gap: 6px; }
+.ipv6fw-app #fwRuleList { max-height: 236px; overflow-y: auto; padding-right: 2px; }
+.ipv6fw-app .fw-empty { color: var(--fw-muted); font-size: 12px; padding: 4px 0; }
+.ipv6fw-app .fw-addbtn { margin-top: 9px; }
+
+/* automation card */
+.ipv6fw-app .fw-field { margin-bottom: 9px; }
+.ipv6fw-app .fw-field:last-child { margin-bottom: 0; }
+.ipv6fw-app .fw-lbl { display: block; font-size: 11.5px; color: var(--fw-muted); margin-bottom: 3px; font-weight: 600; }
+.ipv6fw-app .fw-input {
+	width: 100%; background: var(--fw-bg); border: 1px solid var(--fw-line); border-radius: 8px;
+	padding: 5px 8px; font-size: 12.5px; line-height: 1.4; outline: none; min-height: 0;
+}
+.ipv6fw-app .fw-input.mono { font-family: var(--fw-mono); font-size: 11.5px; }
+.ipv6fw-app .fw-input:focus { border-color: var(--fw-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fw-accent) 18%, transparent); }
+.ipv6fw-app .fw-seg { display: flex; background: var(--fw-bg); border: 1px solid var(--fw-line); border-radius: 8px; padding: 2px; gap: 2px; }
+.ipv6fw-app .fw-seg button { flex: 1; border: 0; background: transparent; border-radius: 6px; padding: 4px 2px; font-size: 11px; font-weight: 600; color: var(--fw-muted); white-space: nowrap; }
+.ipv6fw-app .fw-seg button.on { background: var(--fw-card); color: var(--fw-ink); box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
+.ipv6fw-app .fw-switch { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; font-weight: 600; font-size: 12.5px; }
+.ipv6fw-app .fw-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.ipv6fw-app .fw-track { width: 33px; height: 19px; border-radius: 999px; background: var(--fw-line); position: relative; transition: background .18s; flex: none; }
+.ipv6fw-app .fw-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .18s; }
+.ipv6fw-app .fw-switch input:checked + .fw-track { background: var(--fw-accent); }
+.ipv6fw-app .fw-switch input:checked + .fw-track::after { transform: translateX(14px); }
+.ipv6fw-app .fw-input:disabled, .ipv6fw-app .fw-seg button:disabled, .ipv6fw-app .fw-check input:disabled, .ipv6fw-app .fw-switch input:disabled + .fw-track { opacity: .45; pointer-events: none; }
+.ipv6fw-app .fw-check { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; cursor: pointer; }
+.ipv6fw-app .fw-check input { margin-top: 2px; accent-color: var(--fw-accent); }
+.ipv6fw-app .fw-check small { display: block; color: var(--fw-muted); font-size: 11px; line-height: 1.5; margin-top: 2px; }
+.ipv6fw-app .fw-preview { margin-top: 6px; border: 1px dashed var(--fw-line); border-radius: 9px; padding: 7px 9px; font-size: 11px; color: var(--fw-muted); }
+.ipv6fw-app .fw-preview .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 11px; }
+.ipv6fw-app .fw-preview .hd b { color: var(--fw-ink); font-weight: 650; }
+.ipv6fw-app .fw-preview .hd .tag { font-size: 10.5px; border-radius: 5px; padding: 0 6px; background: var(--fw-accent-soft); color: var(--fw-accent-ink); font-weight: 600; margin-left: auto; white-space: nowrap; }
+.ipv6fw-app .fw-preview .v { font-family: var(--fw-mono); font-size: 11.5px; line-height: 1.42; word-break: break-all; color: var(--fw-ink); }
+.ipv6fw-app .fw-preview .v .pfx { color: var(--fw-muted); }
+.ipv6fw-app .fw-preview.missing { border-color: color-mix(in srgb, var(--fw-warn) 45%, var(--fw-line)); }
+.ipv6fw-app .fw-preview.missing .hd .tag { background: var(--fw-warn-soft); color: var(--fw-warn); }
+.ipv6fw-app .fw-preview.missing .v { color: var(--fw-warn); }
+.ipv6fw-app .fw-sr-row { padding-top: 5px; margin-top: 5px; border-top: 1px dashed var(--fw-line); }
+.ipv6fw-app .fw-sr-meta { font-size: 11px; color: var(--fw-muted); margin-bottom: 2px; }
+.ipv6fw-app .fw-sr-meta b { color: var(--fw-ink); font-weight: 650; }
+
+/* overlays / modals */
+.ipv6fw-app .fw-overlay {
+	position: fixed; inset: 0; background: rgba(12, 18, 26, .45); display: none; place-items: center;
+	padding: 18px; z-index: 1200;
+}
+.ipv6fw-app .fw-overlay.show { display: grid; }
+.ipv6fw-app .fw-modal {
+	background: var(--fw-card); border-radius: 15px; width: 100%; max-width: 450px; border: 1px solid var(--fw-line);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, .3); overflow: hidden; max-height: calc(100vh - 36px); overflow-y: auto;
+}
+.ipv6fw-app .fw-modal .fw-card-h { background: color-mix(in srgb, var(--fw-bg) 50%, var(--fw-card)); padding: 12px 16px; }
+.ipv6fw-app .fw-modal .fw-card-h h2 { font-size: 14.5px; }
+.ipv6fw-app .fw-modal .fw-card-b { padding: 16px; }
+.ipv6fw-app .fw-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; flex-wrap: wrap; }
+.ipv6fw-app .fw-modal .fw-field { margin-bottom: 12px; }
+.ipv6fw-app .fw-modal .fw-lbl { font-size: 12px; }
+.ipv6fw-app .fw-modal .fw-input { padding: 7px 9px; font-size: 13px; border-radius: 9px; }
+.ipv6fw-app .fw-modal .fw-preview { padding: 8px 10px; margin-top: 7px; }
+.ipv6fw-app .fw-modal .fw-hint { line-height: 1.55; }
+.ipv6fw-app .fw-manual-wrap { display: none; margin-top: 8px; }
+
+/* log drawer */
+.ipv6fw-app .fw-backdrop {
+	position: fixed; inset: 0; background: rgba(12, 18, 26, .35); opacity: 0; pointer-events: none;
+	transition: opacity .18s; z-index: 1150;
+}
+.ipv6fw-app .fw-backdrop.show { opacity: 1; pointer-events: auto; }
+.ipv6fw-app .fw-drawer {
+	position: fixed; top: 0; right: 0; bottom: 0; width: min(390px, 100vw); background: var(--fw-card);
+	border-left: 1px solid var(--fw-line); box-shadow: -12px 0 40px rgba(0, 0, 0, .18);
+	transform: translateX(100%); transition: transform .2s ease; z-index: 1180;
+	display: flex; flex-direction: column; color: var(--fw-ink);
+}
+.ipv6fw-app .fw-drawer.show { transform: translateX(0); }
+.ipv6fw-app .fw-drawer-h { display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--fw-line); flex: none; }
+.ipv6fw-app .fw-drawer-h h2 { margin: 0; font-size: 14px; font-weight: 650; }
+.ipv6fw-app .fw-drawer-h span { font-size: 11.5px; color: var(--fw-muted); margin-left: 6px; }
+.ipv6fw-app .fw-drawer-h .fw-btn { margin-left: auto; }
+.ipv6fw-app .fw-drawer-b { padding: 4px 14px 16px; overflow-y: auto; flex: 1; }
+.ipv6fw-app .fw-log { list-style: none; margin: 0; padding: 0; }
+.ipv6fw-app .fw-log li { display: grid; grid-template-columns: auto 1fr; gap: 7px; padding: 6px 0; border-bottom: 1px dashed var(--fw-line); }
+.ipv6fw-app .fw-log li:last-child { border-bottom: 0; }
+.ipv6fw-app .fw-log time { font-family: var(--fw-mono); font-size: 10.5px; color: var(--fw-muted); padding-top: 2px; }
+.ipv6fw-app .fw-log .msg { font-size: 12px; line-height: 1.5; word-break: break-word; }
+.ipv6fw-app .fw-log .tag { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 5px; padding: 0 5px; margin-right: 4px; background: var(--fw-accent-soft); color: var(--fw-accent-ink); line-height: 1.6; }
+.ipv6fw-app .fw-log .tag.warn { background: var(--fw-warn-soft); color: var(--fw-warn); }
+.ipv6fw-app .fw-log .tag.plain { background: var(--fw-bg); color: var(--fw-muted); }
+.ipv6fw-app .fw-log .mono { font-family: var(--fw-mono); font-size: 11px; word-break: break-all; }
+
+.ipv6fw-app .fw-toast {
+	position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+	background: #1c2532; color: #fff; border-radius: 10px; padding: 9px 16px; font-size: 13px; z-index: 1300;
+	transition: opacity .2s, transform .2s; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); max-width: calc(100vw - 32px);
+}
+.ipv6fw-app .fw-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.ipv6fw-app .fw-toast.bad { background: #a12f2f; }
+@media (prefers-color-scheme: dark) {
+	.ipv6fw-app .fw-toast { background: #e7edf4; color: #11161d; }
+	.ipv6fw-app .fw-toast.bad { background: #f07a7a; color: #1a0b0b; }
+}
+.ipv6fw-app .fw-error-card { padding: 14px; color: var(--fw-danger); font-size: 13px; }

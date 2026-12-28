@@ -1,0 +1,13 @@
+{
+	"admin/services/ipv6fw-sync": {
+		"title": "IPv6 防火墙同步",
+		"order": 65,
+		"action": {
+			"type": "view",
+			"path": "ipv6fw-sync"
+		},
+		"depends": {
+			"acl": [ "luci-app-ipv6fw-sync" ]
+		}
+	}
+}

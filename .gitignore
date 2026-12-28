@@ -1,0 +1,12 @@
+# build outputs
+dist/
+*.apk
+*.ipk
+
+# local test / SDK / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/

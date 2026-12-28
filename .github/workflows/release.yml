@@ -1,0 +1,70 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SDK_VERSION: 25.12.7
+      SDK_URL: https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/openwrt-sdk-25.12.7-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl ca-certificates zstd fakeroot
+
+      - name: Download OpenWrt SDK
+        run: |
+          mkdir -p "$RUNNER_TEMP/sdk"
+          curl -fL --retry 5 --retry-all-errors --retry-delay 2 \
+            -o "$RUNNER_TEMP/openwrt-sdk.tar.zst" "$SDK_URL"
+          tar --zstd -xf "$RUNNER_TEMP/openwrt-sdk.tar.zst" -C "$RUNNER_TEMP/sdk"
+          SDK_DIR="$(find "$RUNNER_TEMP/sdk" -maxdepth 1 -type d -name 'openwrt-sdk-*' | head -n1)"
+          [ -n "$SDK_DIR" ] || { echo "SDK extraction failed" >&2; exit 1; }
+          echo "SDK_DIR=$SDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Build apk
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          bash .github/scripts/build-apk.sh "$VERSION" "$SDK_DIR" "$GITHUB_WORKSPACE/dist"
+          ls -l dist
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-ipv6fw-sync-apk
+          path: |
+            dist/*.apk
+            dist/*.sha256
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          ls -l dist
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.apk dist/*.sha256 --clobber
+          else
+            gh release create "$TAG" dist/*.apk dist/*.sha256 \
+              --title "$TAG" \
+              --generate-notes \
+              --verify-tag
+          fi

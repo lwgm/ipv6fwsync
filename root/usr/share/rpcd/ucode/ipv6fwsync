@@ -1,0 +1,62 @@
+#!/usr/bin/ucode
+'use strict';
+
+import { getState, saveSettings, bindRule, unbindRule, syncNow } from '/usr/share/ipv6fwsync/core.uc';
+
+const methods = {
+	state: {
+		call: function(request) {
+			return getState();
+		}
+	},
+
+	save_settings: {
+		args: {
+			enabled: 'string',
+			auto_sync: 'string',
+			interval: 'string',
+			source: 'string',
+			match_mode: 'string',
+			prefix: 'string',
+			full_eight: 'string',
+			regex: 'string',
+			auto_add: 'string'
+		},
+		call: function(request) {
+			return saveSettings(request.args);
+		}
+	},
+
+	bind: {
+		args: {
+			fw_section: 'string',
+			mac: 'string',
+			old_section: 'string',
+			wildcard: 'string'
+		},
+		call: function(request) {
+			return bindRule(request.args);
+		}
+	},
+
+	unbind: {
+		args: {
+			fw_section: 'string',
+			delete_rule: 'string'
+		},
+		call: function(request) {
+			return unbindRule(request.args);
+		}
+	},
+
+	sync: {
+		args: {
+			fw_section: 'string'
+		},
+		call: function(request) {
+			return syncNow(request.args);
+		}
+	}
+};
+
+return { 'ipv6fwsync': methods };

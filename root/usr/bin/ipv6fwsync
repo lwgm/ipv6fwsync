@@ -1,0 +1,34 @@
+#!/bin/sh
+# Small CLI wrapper used by procd and for manual debugging.
+
+CLI=/usr/share/ipv6fwsync/cli.uc
+
+case "$1" in
+	daemon)
+		# Re-read the interval every cycle so settings changes take effect
+		# without restarting the service.
+		while :; do
+			ucode "$CLI" cycle >/dev/null 2>&1
+			interval=$(ucode "$CLI" interval 2>/dev/null)
+			case "$interval" in
+				''|*[!0-9]*) interval=120 ;;
+			esac
+			[ "$interval" -lt 5 ] && interval=5
+			[ "$interval" -gt 3600 ] && interval=3600
+			sleep "$interval"
+		done
+		;;
+	sync)
+		ucode "$CLI" sync "${2:-}"
+		;;
+	cycle)
+		ucode "$CLI" cycle
+		;;
+	state)
+		ucode "$CLI" state
+		;;
+	*)
+		echo "usage: $0 {daemon|cycle|sync [fw-section]|state}" >&2
+		exit 1
+		;;
+esac

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Enable the sync daemon on first install / first boot. Always exit 0 so the
+# script gets removed even if procd is not ready yet.
+
+[ -x /etc/init.d/ipv6fwsync ] && /etc/init.d/ipv6fwsync enable >/dev/null 2>&1
+exit 0
