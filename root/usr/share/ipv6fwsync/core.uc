@@ -8,7 +8,7 @@
 import { cursor } from 'uci';
 import { readfile, writefile, popen } from 'fs';
 
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const CONFIG = 'ipv6fwsync';
 const FIREWALL = 'firewall';
 const LOGFILE = '/tmp/ipv6fwsync.log';
@@ -733,10 +733,48 @@ function statusFor(rule, b, host, s) {
 
 // ── state for the LuCI frontend ──────────────────────────────────────────
 
+// Keep the neighbor entry for a bound rule's current real address alive.
+// Linux ages out global IPv6 neighbor entries when the host is idle; a quick
+// unicast ping from the router refreshes it without writing anything.
+function refreshBoundNeighborEntries(s) {
+	if (s.source != 'neighbor')
+		return;
+	let fwm = getFirewallRules();
+	let raws = getBindingsRaw();
+	let nmap = parseNeighbors();
+	let probes = [];
+	for (let i = 0; i < length(raws); i++) {
+		let b = raws[i];
+		let rule = fwm[b.section];
+		if (!rule || !rule.dest_ip)
+			continue;
+		let raw = lc(trim(rule.dest_ip));
+		let parts = split(raw, '/');
+		let base = parts[0] ?? '';
+		if (!base || index(probes, base) >= 0)
+			continue;
+		if (index(nmap[b.mac] ?? [], base) >= 0)
+			continue;
+		if (!match(base, /^[0-9a-f:]+$/) || match(base, /^fe80:|^ff|^::/))
+			continue;
+		push(probes, base);
+	}
+	if (!length(probes))
+		return;
+	let cmd = '';
+	for (let i = 0; i < length(probes); i++)
+		cmd += 'ping6 -c 1 -W 1 ' + probes[i] + ' >/dev/null 2>&1 & ';
+	cmd += 'wait';
+	let fd = popen(cmd);
+	if (fd)
+		fd.close();
+}
+
 export function getState() {
 	let s = getSettings();
 	let fwm = getFirewallRules();
 	let raws = getBindingsRaw();
+	refreshBoundNeighborEntries(s);
 	let detected = { hosts: [], names: {} };
 	let detectError = '';
 	try { detected = detectHosts(s); } catch (e) { detectError = '' + e; }
@@ -1053,6 +1091,7 @@ function syncInternal(onlySection, deferReload) {
 		return { ok: true, updated: 0, errors: [], skipped: 'disabled' };
 	let fwm = getFirewallRules();
 	let raws = getBindingsRaw();
+	refreshBoundNeighborEntries(s);
 	let detected = detectHosts(s);
 	let hmap = hostMap(detected.hosts);
 	let updated = 0;
