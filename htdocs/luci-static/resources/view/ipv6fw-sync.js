@@ -1,10 +1,11 @@
 'use strict';
 
-var ASSET_VERSION = '1.0.2';
-
 'require view';
 'require rpc';
 'require ui';
+
+// Keep require directives at the very top: LuCI's loader only parses them before other statements.
+var ASSET_VERSION = '1.0.3';
 
 var callState = rpc.declare({
 	object: 'ipv6fwsync',
