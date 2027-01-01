@@ -8,7 +8,7 @@
 import { cursor } from 'uci';
 import { readfile, writefile, popen } from 'fs';
 
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.6';
 const CONFIG = 'ipv6fwsync';
 const FIREWALL = 'firewall';
 const LOGFILE = '/tmp/ipv6fwsync.log';
@@ -363,60 +363,6 @@ function ubusCallJson(object, method) {
 	try { return json(out); } catch (e) { return null; }
 }
 
-function getHostNames() {
-	let names = {};
-	try {
-		let c = cursor();
-		let all = c.get_all('dhcp') ?? {};
-		for (let sid in all) {
-			let s = all[sid];
-			if (type(s) != 'object' || s['.type'] != 'host')
-				continue;
-			let mac = lc(trim(norm(s.mac)));
-			let hn = trim(norm(s.name));
-			if (mac && hn)
-				names[mac] = hn;
-		}
-	} catch (e) {}
-	let raw = readfile('/tmp/dhcp.leases');
-	if (raw) {
-		for (let line in split(raw, '\n')) {
-			let p = split(trim(line), /[ \t]+/);
-			if (length(p) < 4)
-				continue;
-			let mac = lc(p[1]);
-			let hn = p[3];
-			if (mac && hn && hn != '*')
-				names[mac] = hn;
-		}
-	}
-	return names;
-}
-
-function getDhcpConfigHosts() {
-	let byDuid = {};
-	let bySection = {};
-	let byHostname = {};
-	try {
-		let c = cursor();
-		let all = c.get_all('dhcp') ?? {};
-		for (let sid in all) {
-			let s = all[sid];
-			if (type(s) != 'object' || s['.type'] != 'host')
-				continue;
-			let mac = lc(trim(norm(s.mac)));
-			if (mac && match(mac, /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/)) {
-				let duid = lc(trim(norm(s.duid)));
-				if (duid) byDuid[duid] = mac;
-				bySection[sid] = mac;
-				let hn = lc(trim(norm(s.name)));
-				if (hn && !byHostname[hn]) byHostname[hn] = mac;
-			}
-		}
-	} catch (e) {}
-	return { byDuid: byDuid, bySection: bySection, byHostname: byHostname };
-}
-
 function parseNeighbors() {
 	let out = {};
 	let fd = popen('ip -6 neigh show 2>/dev/null');
@@ -468,6 +414,111 @@ function neighborAddrMap() {
 			amap[nmap[mac][i]] = mac;
 	}
 	return amap;
+}
+
+function getOdhcpdNames() {
+	let out = {};
+	let raw = readfile('/tmp/hosts/odhcpd.hosts.lan');
+	if (!raw)
+		return out;
+	let pairs = [];
+	for (let line in split(raw, '\n')) {
+		let p = split(trim(line), /[ \t]+/);
+		if (length(p) < 2)
+			continue;
+		let addr = lc(trim(p[0]));
+		let hn = trim(norm(p[1]));
+		if (addr && hn && index(pairs, { addr: addr, name: hn }) < 0)
+			push(pairs, { addr: addr, name: hn });
+	}
+	if (!length(pairs))
+		return out;
+	let amap = neighborAddrMap();
+	let probe = [];
+	for (let i = 0; i < length(pairs); i++) {
+		let addr = pairs[i].addr;
+		if (amap[addr] || index(probe, addr) >= 0)
+			continue;
+		if (!match(addr, /^[0-9a-f:]+$/) || match(addr, /^fe80:/) || addr == '::' || addr == '::1')
+			continue;
+		if (length(probe) >= 64)
+			break;
+		push(probe, addr);
+	}
+	if (length(probe)) {
+		let cmd = '';
+		for (let i = 0; i < length(probe); i++)
+			cmd += 'ping6 -c 1 -W 1 ' + probe[i] + ' >/dev/null 2>&1 & ';
+		cmd += 'wait';
+		let fd = popen(cmd);
+		if (fd)
+			fd.close();
+		amap = neighborAddrMap();
+	}
+	for (let i = 0; i < length(pairs); i++) {
+		let mac = amap[pairs[i].addr];
+		if (mac && !out[mac])
+			out[mac] = pairs[i].name;
+	}
+	return out;
+}
+
+function getHostNames() {
+	let names = {};
+	try {
+		let c = cursor();
+		let all = c.get_all('dhcp') ?? {};
+		for (let sid in all) {
+			let s = all[sid];
+			if (type(s) != 'object' || s['.type'] != 'host')
+				continue;
+			let mac = lc(trim(norm(s.mac)));
+			let hn = trim(norm(s.name));
+			if (mac && hn)
+				names[mac] = hn;
+		}
+	} catch (e) {}
+	let raw = readfile('/tmp/dhcp.leases');
+	if (raw) {
+		for (let line in split(raw, '\n')) {
+			let p = split(trim(line), /[ \t]+/);
+			if (length(p) < 4)
+				continue;
+			let mac = lc(p[1]);
+			let hn = p[3];
+			if (mac && hn && hn != '*')
+				names[mac] = hn;
+		}
+	}
+	let odn = getOdhcpdNames();
+	for (let mac in odn)
+		if (!names[mac])
+			names[mac] = odn[mac];
+	return names;
+}
+
+function getDhcpConfigHosts() {
+	let byDuid = {};
+	let bySection = {};
+	let byHostname = {};
+	try {
+		let c = cursor();
+		let all = c.get_all('dhcp') ?? {};
+		for (let sid in all) {
+			let s = all[sid];
+			if (type(s) != 'object' || s['.type'] != 'host')
+				continue;
+			let mac = lc(trim(norm(s.mac)));
+			if (mac && match(mac, /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/)) {
+				let duid = lc(trim(norm(s.duid)));
+				if (duid) byDuid[duid] = mac;
+				bySection[sid] = mac;
+				let hn = lc(trim(norm(s.name)));
+				if (hn && !byHostname[hn]) byHostname[hn] = mac;
+			}
+		}
+	} catch (e) {}
+	return { byDuid: byDuid, bySection: bySection, byHostname: byHostname };
 }
 
 function collectLeaseHosts() {
