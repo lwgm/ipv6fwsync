@@ -5,6 +5,7 @@ CLI=/usr/share/ipv6fwsync/cli.uc
 
 case "$1" in
 	daemon)
+		ucode "$CLI" boot >/dev/null 2>&1
 		# Re-read the interval every cycle so settings changes take effect
 		# without restarting the service.
 		while :; do

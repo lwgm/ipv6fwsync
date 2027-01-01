@@ -206,6 +206,7 @@ var SKELETON = `
 		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="8"/></svg>
 	</div>
 	<h2 class="fw-title">IPv6 防火墙同步</h2>
+	<span class="fw-ver" data-ref="verBadge"></span>
 	<span class="fw-pill idle" data-ref="svcPill"><span class="dot"></span><span data-ref="svcText">加载中…</span></span>
 	<div class="fw-bar-right">
 		<button class="fw-btn ghost fw-logbtn" data-act="openlogs" aria-haspopup="dialog">
@@ -468,6 +469,7 @@ function app(initial) {
 			setSvcPill('ok', '服务运行中');
 		else
 			setSvcPill('idle', '服务已停用');
+		refs.verBadge.textContent = data.version ? ('v' + data.version) : '';
 		refs.logBadge.textContent = String(logs().length);
 	}
 

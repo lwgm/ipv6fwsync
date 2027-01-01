@@ -8,6 +8,7 @@
 import { cursor } from 'uci';
 import { readfile, writefile, popen } from 'fs';
 
+const APP_VERSION = '1.0.1';
 const CONFIG = 'ipv6fwsync';
 const FIREWALL = 'firewall';
 const LOGFILE = '/tmp/ipv6fwsync.log';
@@ -587,7 +588,23 @@ function hostMap(hosts) {
 
 // ── the only function writing to firewall rules ──────────────────────────
 
-function writeRuleDestIp(sid, fp, newAddr) {
+// fw4 reload calls the ubus `service` object, which is served by rpcd itself.
+// Running it synchronously inside an rpcd handler deadlocks until rpcd's
+// request timeout fires. So handlers called from rpcd spawn the reload helper
+// in the background; the daemon (separate process) can still reload inline.
+function shellQuote(s) {
+	return "'" + replace('' + s, "'", "'\\''") + "'";
+}
+
+function spawnReload(mode, sid, oldVal, newVal) {
+	let cmd = '/usr/share/ipv6fwsync/reload.sh ' + mode + ' ' + sid + ' ' +
+		shellQuote(oldVal ?? '') + ' ' + shellQuote(newVal ?? '') + ' >/dev/null 2>&1 &';
+	let fd = popen(cmd);
+	if (fd)
+		fd.close();
+}
+
+function writeRuleDestIp(sid, fp, newAddr, deferReload) {
 	let c = cursor();
 	let all = c.get_all(FIREWALL) ?? {};
 	let raw = all[sid];
@@ -602,6 +619,11 @@ function writeRuleDestIp(sid, fp, newAddr) {
 	let old = rule.dest_ip;
 	if (!c.set(FIREWALL, sid, 'dest_ip', newAddr) || !c.commit(FIREWALL))
 		return { ok: false, error: '写入 /etc/config/firewall 失败' };
+
+	if (deferReload) {
+		spawnReload('rollback', sid, old, newAddr);
+		return { ok: true, noop: false, old: old, deferred: true };
+	}
 
 	let fd = popen('/etc/init.d/firewall reload >/dev/null 2>&1');
 	let rc = 1;
@@ -701,6 +723,7 @@ export function getState() {
 
 	return {
 		ok: true,
+		version: APP_VERSION,
 		settings: {
 			enabled: s.enabled,
 			auto_sync: s.auto_sync,
@@ -855,7 +878,7 @@ export function bindRule(args) {
 		target = desiredDest(chosen, wildcard);
 
 	if (s.enabled == '1' && s.auto_add == '1' && chosen && target != rule.dest_ip) {
-		let wr = writeRuleDestIp(fwSid, fp, target);
+		let wr = writeRuleDestIp(fwSid, fp, target, true);
 		if (!wr.ok) {
 			logEvent('错误', 'warn', '绑定 ' + ruleLabel(rule) + ' 时写入 dest_ip 失败：' + wr.error);
 			return { ok: false, error: wr.error };
@@ -933,11 +956,7 @@ export function unbindRule(args) {
 		let c = cursor();
 		if (!c.delete(FIREWALL, sid) || !c.commit(FIREWALL))
 			return { ok: false, error: '删除防火墙规则失败' };
-		let fd = popen('/etc/init.d/firewall reload >/dev/null 2>&1');
-		let rc = 1;
-		if (fd) rc = fd.close();
-		if (rc != 0)
-			logEvent('错误', 'warn', 'fw4 reload 失败（规则已从 UCI 删除）：' + sid);
+		spawnReload('delete', sid, '', '');
 	}
 
 	let c2 = cursor();
@@ -955,7 +974,7 @@ function labelFromBinding(b) {
 	return b.fp_name || ('(未命名 ' + b.section + ')');
 }
 
-function syncInternal(onlySection) {
+function syncInternal(onlySection, deferReload) {
 	let s = getSettings();
 	if (s.enabled != '1')
 		return { ok: true, updated: 0, errors: [], skipped: 'disabled' };
@@ -985,12 +1004,13 @@ function syncInternal(onlySection) {
 		if (status == 'stale') {
 			let chosen = host.filtered[0];
 			let desired = desiredDest(chosen, b.wildcard);
-			let wr = writeRuleDestIp(b.section, bindingFp(b), desired);
+			let wr = writeRuleDestIp(b.section, bindingFp(b), desired, deferReload);
 			if (wr.ok && !wr.noop) {
 				updateBindingAfterSync(b.bsection, desired, time());
 				updated++;
 				logEvent('同步', '', '规则 ' + ruleLabel(rule) + '（section ' + b.section + '）的 dest_ip 已由 ' +
-					(wr.old || '（空）') + ' 更新为 ' + desired + ((b.wildcard == '1') ? '（前缀通配）' : '') + '（主机 ' + (host.name || b.mac) + '），fw4 reload 成功。');
+					(wr.old || '（空）') + ' 更新为 ' + desired + ((b.wildcard == '1') ? '（前缀通配）' : '') + '（主机 ' + (host.name || b.mac) + '），' +
+					(wr.deferred ? 'fw4 reload 已在后台执行。' : 'fw4 reload 成功。'));
 			} else if (!wr.ok) {
 				push(errors, wr.error);
 				if (b.last_state != 'error') {
@@ -1029,14 +1049,14 @@ export function runCycle() {
 		return { ok: true, updated: 0, skipped: 'disabled' };
 	if (s.auto_sync != '1')
 		return { ok: true, updated: 0, skipped: 'auto_off' };
-	return syncInternal('');
+	return syncInternal('', false);
 }
 
 // Called from the UI "sync now" button: manual action works even with
 // auto_sync off, but still requires service enabled.
 export function syncNow(args) {
 	let only = trim(norm(args.fw_section ?? ''));
-	let res = syncInternal(only);
+	let res = syncInternal(only, true);
 	if (res.skipped == 'disabled')
 		return { ok: false, error: '服务已停用（enabled=0），未执行同步', state: getState() };
 	return { ok: res.ok, updated: res.updated, errors: res.errors, error: length(res.errors) ? join('；', res.errors) : '', state: getState() };

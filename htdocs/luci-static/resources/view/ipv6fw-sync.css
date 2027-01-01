@@ -51,6 +51,8 @@
 }
 .ipv6fw-app .fw-brand svg { width: 17px; height: 17px; }
 .ipv6fw-app .fw-title { margin: 0; font-size: 15.5px; font-weight: 650; line-height: 1.3; }
+.ipv6fw-app .fw-ver { font-family: var(--fw-mono); font-size: 10.5px; color: var(--fw-muted); border: 1px solid var(--fw-line); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+.ipv6fw-app .fw-ver:empty { display: none; }
 .ipv6fw-app .fw-bar-right { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
 .ipv6fw-app .fw-btn {
@@ -128,7 +130,22 @@
 .ipv6fw-app .fw-addr-box .iid { font-weight: 700; color: var(--fw-ink); background: var(--fw-accent-soft); border-radius: 4px; padding: 1px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .ipv6fw-app .fw-addr-box.stale { border-color: color-mix(in srgb, var(--fw-warn) 45%, var(--fw-line)); background: var(--fw-warn-soft); }
 .ipv6fw-app .fw-addr-box.stale .iid { background: color-mix(in srgb, var(--fw-warn) 22%, transparent); color: var(--fw-warn); }
-.ipv6fw-app .fw-copy { border: 0; background: none; color: var(--fw-accent-ink); padding: 0; font-size: 11.5px; }
+.ipv6fw-app .fw-addr-box .k { align-items: center; }
+.ipv6fw-app .fw-copy {
+	border: 0 none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--fw-accent-ink) !important;
+	padding: 0 2px !important;
+	margin: 0 !important;
+	font-size: 11.5px;
+	line-height: 1.2;
+	height: auto;
+	min-height: 0 !important;
+	width: auto;
+	border-radius: 0 !important;
+	display: inline;
+}
 .ipv6fw-app .fw-copy:hover { text-decoration: underline; }
 
 .ipv6fw-app .fw-meta-row { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--fw-muted); }

@@ -1,11 +1,15 @@
 #!/usr/bin/ucode
 'use strict';
 
-import { runCycle, syncNow, cliInterval, getState } from '/usr/share/ipv6fwsync/core.uc';
+import { runCycle, syncNow, cliInterval, getState, logEvent } from '/usr/share/ipv6fwsync/core.uc';
 
 let cmd = ARGV[0] ?? '';
 
-if (cmd == 'cycle') {
+if (cmd == 'boot') {
+	logEvent('启动', 'plain', '后台守护进程已启动。');
+}
+
+else if (cmd == 'cycle') {
 	let r = runCycle();
 	if (r.errors && length(r.errors))
 		print(join('\n', r.errors) + '\n');

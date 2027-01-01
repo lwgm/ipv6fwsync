@@ -1,8 +1,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-ipv6fw-sync
-PKG_VERSION:=1.0.0
-PKG_RELEASE:=6
+PKG_VERSION:=1.0.1
+PKG_RELEASE:=1
 PKGARCH:=all
 
 PKG_LICENSE:=MIT
@@ -44,6 +44,7 @@ define Package/luci-app-ipv6fw-sync/install
 	$(INSTALL_DIR) $(1)/usr/share/ipv6fwsync
 	$(INSTALL_DATA) ./root/usr/share/ipv6fwsync/core.uc $(1)/usr/share/ipv6fwsync/core.uc
 	$(INSTALL_DATA) ./root/usr/share/ipv6fwsync/cli.uc $(1)/usr/share/ipv6fwsync/cli.uc
+	$(INSTALL_BIN) ./root/usr/share/ipv6fwsync/reload.sh $(1)/usr/share/ipv6fwsync/reload.sh
 	$(INSTALL_DIR) $(1)/usr/share/rpcd/ucode
 	$(INSTALL_BIN) ./root/usr/share/rpcd/ucode/ipv6fwsync $(1)/usr/share/rpcd/ucode/ipv6fwsync
 	$(INSTALL_DIR) $(1)/usr/share/rpcd/acl.d
