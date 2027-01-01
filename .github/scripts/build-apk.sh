@@ -63,6 +63,7 @@ norm "$ROOT/root/usr/share/luci/menu.d/luci-app-ipv6fw-sync.json" "$ST/usr/share
 chmod 0644 "$ST/usr/share/luci/menu.d/luci-app-ipv6fw-sync.json"
 norm "$ROOT/htdocs/luci-static/resources/view/ipv6fw-sync.js" "$ST/www/luci-static/resources/view/ipv6fw-sync.js"
 chmod 0644 "$ST/www/luci-static/resources/view/ipv6fw-sync.js"
+sed -i "s/^var ASSET_VERSION = .*/var ASSET_VERSION = '${VERSION}';/" "$ST/www/luci-static/resources/view/ipv6fw-sync.js"
 norm "$ROOT/htdocs/luci-static/resources/view/ipv6fw-sync.css" "$ST/www/luci-static/resources/view/ipv6fw-sync.css"
 chmod 0644 "$ST/www/luci-static/resources/view/ipv6fw-sync.css"
 

@@ -132,21 +132,29 @@
 .ipv6fw-app .fw-addr-box.stale .iid { background: color-mix(in srgb, var(--fw-warn) 22%, transparent); color: var(--fw-warn); }
 .ipv6fw-app .fw-addr-box .k { align-items: center; }
 .ipv6fw-app .fw-copy {
+	display: inline;
 	border: 0 none !important;
 	background: transparent !important;
 	box-shadow: none !important;
 	color: var(--fw-accent-ink) !important;
 	padding: 0 2px !important;
 	margin: 0 !important;
+	font-family: inherit;
+	font-weight: 500;
 	font-size: 11.5px;
 	line-height: 1.2;
 	height: auto;
 	min-height: 0 !important;
 	width: auto;
 	border-radius: 0 !important;
-	display: inline;
+	text-decoration: none;
+	cursor: pointer;
+	white-space: nowrap;
+	vertical-align: middle;
+	-webkit-user-select: none;
+	user-select: none;
 }
-.ipv6fw-app .fw-copy:hover { text-decoration: underline; }
+.ipv6fw-app .fw-copy:hover, .ipv6fw-app .fw-copy:focus-visible { text-decoration: underline; outline: none; }
 
 .ipv6fw-app .fw-meta-row { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--fw-muted); }
 .ipv6fw-app .fw-meta-row b { color: var(--fw-ink); font-weight: 600; }

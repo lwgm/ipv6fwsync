@@ -1,5 +1,7 @@
 'use strict';
 
+var ASSET_VERSION = '1.0.2';
+
 'require view';
 'require rpc';
 'require ui';
@@ -233,7 +235,7 @@ var SKELETON = `
 					<div class="v" data-ref="hostAddr"></div>
 				</div>
 				<div class="fw-addr-box" data-ref="ruleBox">
-					<div class="k"><span>防火墙规则地址 <code>dest_ip</code></span><button class="fw-copy" data-act="copyRule">复制</button></div>
+					<div class="k"><span>防火墙规则地址 <code>dest_ip</code></span><span class="fw-copy" role="button" tabindex="0" data-act="copyRule">复制</span></div>
 					<div class="v" data-ref="ruleAddr"></div>
 				</div>
 				<div class="fw-meta-row" data-ref="metaRow"></div>
@@ -1114,6 +1116,13 @@ function app(initial) {
 
 	// ── events ──────────────────────────────────────────────────────────
 
+	root.addEventListener('keydown', function(ev) {
+		if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.getAttribute) {
+			var el = ev.target.closest ? ev.target.closest('[data-act="copyRule"]') : null;
+			if (el) { ev.preventDefault(); el.click(); }
+		}
+	});
+
 	root.addEventListener('click', function(ev) {
 		var btn = ev.target.closest ? ev.target.closest('[data-act]') : null;
 		if (!btn || !root.contains(btn))
@@ -1241,7 +1250,7 @@ return view.extend({
 
 	render: function(data) {
 		var node = app(data);
-		node.insertBefore(h('link', { rel: 'stylesheet', href: L.resource('view/ipv6fw-sync.css') }), node.firstChild);
+		node.insertBefore(h('link', { rel: 'stylesheet', href: L.resource('view/ipv6fw-sync.css') + '?v=' + ASSET_VERSION }), node.firstChild);
 		return node;
 	}
 });

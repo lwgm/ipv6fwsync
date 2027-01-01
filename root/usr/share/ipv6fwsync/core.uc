@@ -8,7 +8,7 @@
 import { cursor } from 'uci';
 import { readfile, writefile, popen } from 'fs';
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const CONFIG = 'ipv6fwsync';
 const FIREWALL = 'firewall';
 const LOGFILE = '/tmp/ipv6fwsync.log';
