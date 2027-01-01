@@ -8,7 +8,7 @@
 import { cursor } from 'uci';
 import { readfile, writefile, popen } from 'fs';
 
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const CONFIG = 'ipv6fwsync';
 const FIREWALL = 'firewall';
 const LOGFILE = '/tmp/ipv6fwsync.log';
@@ -448,6 +448,28 @@ function parseNeighbors() {
 	return out;
 }
 
+function addLeaseAddrs(out, mac, addrs) {
+	if (!mac || !addrs || !length(addrs))
+		return;
+	if (!out[mac])
+		out[mac] = [];
+	for (let i = 0; i < length(addrs); i++) {
+		let addr = addrs[i];
+		if (index(out[mac], addr) < 0)
+			push(out[mac], addr);
+	}
+}
+
+function neighborAddrMap() {
+	let nmap = parseNeighbors();
+	let amap = {};
+	for (let mac in nmap) {
+		for (let i = 0; i < length(nmap[mac]); i++)
+			amap[nmap[mac][i]] = mac;
+	}
+	return amap;
+}
+
 function collectLeaseHosts() {
 	let names = getHostNames();
 	let out = {};
@@ -465,7 +487,8 @@ function collectLeaseHosts() {
 	let res = ubusCallJson('dhcp', 'ipv6leases');
 	if (type(res) != 'object')
 		return out;
-	let ifaces = (type(res.interface) == 'object') ? res.interface : {};
+	let ifaces = (res.device && type(res.device) == 'object') ? res.device : ((res.interface && type(res.interface) == 'object') ? res.interface : {});
+	let pending = [];
 	for (let ifname in ifaces) {
 		let leases = ifaces[ifname].leases;
 		if (type(leases) != 'array')
@@ -473,6 +496,22 @@ function collectLeaseHosts() {
 		for (let i = 0; i < length(leases); i++) {
 			let l = leases[i];
 			if (type(l) != 'object')
+				continue;
+			let addrs = [];
+			let rawAddrs = l['ipv6-addr'];
+			if (type(rawAddrs) == 'array') {
+				for (let j = 0; j < length(rawAddrs); j++) {
+					let a = rawAddrs[j];
+					if (type(a) != 'object' || !a.address)
+						continue;
+					if (a['valid-lifetime'] == 0 || a['preferred-lifetime'] == 0)
+						continue;
+					let addr = lc(trim(norm(a.address)));
+					if (addr && index(addrs, addr) < 0)
+						push(addrs, addr);
+				}
+			}
+			if (!length(addrs))
 				continue;
 			let mac = '';
 			let duid = lc(trim(norm(l.duid)));
@@ -483,24 +522,58 @@ function collectLeaseHosts() {
 			let hn = lc(trim(norm(l.hostname)));
 			if (!mac && hn && nameToMac[hn])
 				mac = nameToMac[hn];
-			if (!mac)
-				continue;
-			let addrs = l['ipv6-addr'];
-			if (type(addrs) != 'array')
-				continue;
-			for (let j = 0; j < length(addrs); j++) {
-				let a = addrs[j];
-				if (type(a) != 'object' || !a.address)
-					continue;
-				if (a['valid-lifetime'] == 0 || a['preferred-lifetime'] == 0)
-					continue;
-				let addr = lc(trim(norm(a.address)));
-				if (!out[mac])
-					out[mac] = [];
-				if (index(out[mac], addr) < 0)
-					push(out[mac], addr);
-			}
+			if (mac)
+				addLeaseAddrs(out, mac, addrs);
+			else
+				push(pending, { hostname: hn, addrs: addrs });
 		}
+	}
+	if (!length(pending))
+		return out;
+
+	// Dynamic DHCPv6 leases (especially DUID-EN) carry no MAC and odhcpd does not
+	// expose one. Resolve each lease address to its link-layer owner via the IPv6
+	// neighbor table, actively probing in parallel when the cache has no entry yet.
+	let amap = neighborAddrMap();
+	let probe = [];
+	for (let i = 0; i < length(pending); i++) {
+		let addrs = pending[i].addrs;
+		for (let j = 0; j < length(addrs); j++) {
+			let addr = addrs[j];
+			if (amap[addr] || index(probe, addr) >= 0)
+				continue;
+			if (!match(addr, /^[0-9a-f:]+$/) || match(addr, /^fe80:/) || addr == '::' || addr == '::1')
+				continue;
+			if (length(probe) >= 64)
+				break;
+			push(probe, addr);
+		}
+	}
+	if (length(probe)) {
+		let cmd = '';
+		for (let i = 0; i < length(probe); i++)
+			cmd += 'ping6 -c 1 -W 1 ' + probe[i] + ' >/dev/null 2>&1 & ';
+		cmd += 'wait';
+		let fd = popen(cmd);
+		if (fd)
+			fd.close();
+		amap = neighborAddrMap();
+	}
+	for (let i = 0; i < length(pending); i++) {
+		let lease = pending[i];
+		let mac = '';
+		let conflict = false;
+		for (let j = 0; j < length(lease.addrs); j++) {
+			let m = amap[lease.addrs[j]];
+			if (!m)
+				continue;
+			if (!mac)
+				mac = m;
+			else if (mac != m)
+				conflict = true;
+		}
+		if (mac && !conflict)
+			addLeaseAddrs(out, mac, lease.addrs);
 	}
 	return out;
 }
